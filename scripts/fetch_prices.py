@@ -167,62 +167,56 @@ def add(acc, key, price, qty):
     acc[key][1] += qty
 
 
-def agg_farm(rows, m, unmatched):
+def agg_farm(rows, m):
     spec, base, _ = m
-    acc = defaultdict(lambda: [0.0, 0.0])
+    raw, reg = defaultdict(lambda: [0.0, 0.0]), defaultdict(lambda: [0.0, 0.0])
     for r in rows:
         name = str(pick(r, '作物名稱', 'CropName') or '').strip()
         qty = num(pick(r, '交易量', 'Trans_Quantity'))
         price = num(pick(r, '中價', 'Middle_Price')) or num(pick(r, '平均價', 'Avg_Price'))
         if not name or not qty or not price or qty <= 0 or price <= 0:
             continue
+        add(raw, name, price, qty)
         iid = match_farm(name, spec, base)
-        if iid:
-            add(acc, iid, price, qty)
-            rg = region_of(pick(r, '市場名稱', 'MarketName'))
-            if rg:
-                add(acc, f'{iid}@{rg}', price, qty)
-        else:
-            unmatched['蔬果:' + name.split('-')[0]] += qty
-    return acc
+        rg = region_of(pick(r, '市場名稱', 'MarketName'))
+        if iid and rg:
+            add(reg, f'{iid}@{rg}', price, qty)
+    return raw, reg
 
 
-def agg_fish(rows, m, unmatched):
+def agg_fish(rows, m):
     fish = m[2]
-    acc = defaultdict(lambda: [0.0, 0.0])
+    raw, reg = defaultdict(lambda: [0.0, 0.0]), defaultdict(lambda: [0.0, 0.0])
     for r in rows:
         name = str(pick(r, '魚貨名稱', 'FishName') or '').strip()
         qty = num(pick(r, '交易量', 'TradeVolumn'))
         price = num(pick(r, '中價', 'MiddlePrice')) or num(pick(r, '平均價', 'AveragePrice'))
         if not name or not qty or not price or qty <= 0 or price <= 0:
             continue
+        add(raw, name, price, qty)
         iid = match_fish(name, fish)
-        if iid:
-            add(acc, iid, price, qty)
-            rg = region_of(pick(r, '市場名稱', 'MarketName'))
-            if rg:
-                add(acc, f'{iid}@{rg}', price, qty)
-        else:
-            unmatched['漁產:' + name] += qty
-    return acc
+        rg = region_of(pick(r, '市場名稱', 'MarketName'))
+        if iid and rg:
+            add(reg, f'{iid}@{rg}', price, qty)
+    return raw, reg
 
 
-def agg_pig(rows, m, unmatched):
+def agg_pig(rows, m):
     acc = defaultdict(lambda: [0.0, 0.0])
     for r in rows:
         heads = num(key_like(r, '成交頭數', '總數')) or num(key_like(r, '成交總數', '頭數'))
         price = num(key_like(r, '成交頭數', '平均價格')) or num(key_like(r, '成交總數', '平均價格'))
         if heads and price and heads > 0 and price > 0:
             add(acc, 'pig', price, heads)
-    return acc
+    return {}, acc
 
 
 AGG = {'farm': agg_farm, 'fish': agg_fish, 'pig': agg_pig}
 
 
 # ---------- 存檔 ----------
-def path_of(src, y):
-    return os.path.join(DAILY, src, f'{y}.json')
+def path_of(src, ym):
+    return os.path.join(DAILY, src, f'{ym}.json')
 
 
 def load_year(src, y):
@@ -239,12 +233,16 @@ def save_year(src, y, obj):
         json.dump(dict(sorted(obj.items())), f, ensure_ascii=False, separators=(',', ':'))
 
 
-def collect(src, days, only_missing, m, unmatched, workers=6):
+def ym(d):
+    return d.isoformat()[:7]
+
+
+def collect(src, days, only_missing, m, workers=6):
     today = dt.datetime.now(TW).date()
     dates = [today - dt.timedelta(days=i) for i in range(days)]
-    years = {d.year: load_year(src, d.year) for d in dates}
+    years = {ym(d): load_year(src, ym(d)) for d in dates}
     if only_missing:
-        dates = [d for d in dates if d.isoformat() not in years[d.year]]
+        dates = [d for d in dates if d.isoformat() not in years[ym(d)]]
     if not dates:
         return
     print(f'[{src}] 要抓 {len(dates)} 天', flush=True)
@@ -263,9 +261,10 @@ def collect(src, days, only_missing, m, unmatched, workers=6):
                 failed += 1
                 print(f'  {d} 失敗：{err}', flush=True)
                 continue
-            acc = AGG[src](rows, m, unmatched)
-            # 休市日存空物件，下次補資料就不用再抓
-            years[d.year][d.isoformat()] = {k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0}
+            raw, reg = AGG[src](rows, m)
+            pack = lambda acc: {k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0}
+            # r：每個市場品名的全台價格；g：已對應品項的地區價格、毛豬。休市日存空物件，下次就不用再抓
+            years[ym(d)][d.isoformat()] = {'r': pack(raw), 'g': pack(reg)}
             if done % 60 == 0:
                 print(f'  [{src}] {done}/{len(dates)}', flush=True)
                 for y, obj in years.items():
@@ -306,7 +305,7 @@ def collect_poultry(pages):
         if egg and egg > 0:
             rec['egg'] = [round(egg / JIN, 1), 0]
         if rec:
-            years[d.year][d.isoformat()] = rec
+            years[ym(d)][d.isoformat()] = {'r': {}, 'g': rec}
     for y, obj in years.items():
         old = load_year('poultry', y)
         old.update(obj)
@@ -315,18 +314,29 @@ def collect_poultry(pages):
 
 
 # ---------- 整理成 App 用的格式 ----------
-def load_days():
+def load_days(m, unmatched):
+    spec, base, fish = m
     days = defaultdict(dict)
+    cut = (dt.datetime.now(TW).date() - dt.timedelta(days=30)).isoformat()
     if os.path.isdir(DAILY):
         for src in os.listdir(DAILY):
             sd = os.path.join(DAILY, src)
             if not os.path.isdir(sd):
                 continue
             for fn in os.listdir(sd):
-                if fn.endswith('.json'):
-                    with open(os.path.join(sd, fn), encoding='utf-8') as f:
-                        for d, v in json.load(f).items():
-                            days[d].update(v)
+                if not fn.endswith('.json'):
+                    continue
+                with open(os.path.join(sd, fn), encoding='utf-8') as f:
+                    for d, v in json.load(f).items():
+                        acc = defaultdict(lambda: [0.0, 0.0])
+                        for name, (p, q) in (v.get('r') or {}).items():
+                            iid = match_farm(name, spec, base) if src == 'farm' else match_fish(name, fish)
+                            if iid:
+                                add(acc, iid, p, q)
+                            elif d >= cut:
+                                unmatched[('蔬果:' + name.split('-')[0]) if src == 'farm' else ('漁產:' + name)] += q
+                        days[d].update({k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0})
+                        days[d].update(v.get('g') or {})
     series = defaultdict(list)
     for d in sorted(days):
         for k, (p, v) in days[d].items():
@@ -411,8 +421,8 @@ def main():
     for src in SOURCES:
         try:
             if a.backfill:
-                collect(src, a.backfill, True, m, unmatched)
-            collect(src, a.days, False, m, unmatched)
+                collect(src, a.backfill, True, m)
+            collect(src, a.days, False, m)
         except Exception as e:  # 一個來源壞掉，其他照常更新
             errors.append(f'{src}: {e}')
             print(f'!! {src} 失敗：{e}', flush=True)
@@ -421,7 +431,7 @@ def main():
     except Exception as e:
         errors.append(f'poultry: {e}')
         print(f'!! poultry 失敗：{e}', flush=True)
-    days, series = load_days()
+    days, series = load_days(m, unmatched)
     os.makedirs(DATA, exist_ok=True)
     for region in REGION_NAME:
         out = build(days, series, region)

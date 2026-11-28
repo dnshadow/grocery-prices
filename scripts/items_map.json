@@ -245,6 +245,7 @@
   "wiki": "Bell pepper",
   "match": [
    "甜椒-青皮",
+   "甜椒-青",
    "青椒",
    "甜椒"
   ]
@@ -670,5 +671,397 @@
    "鮭魚",
    "鮭"
   ]
+ },
+ {
+  "id": "cilantro",
+  "name": "香菜",
+  "wiki": "Coriander",
+  "match": [
+   "芫荽",
+   "香菜"
+  ]
+ },
+ {
+  "id": "green-garlic",
+  "name": "青蒜",
+  "wiki": "Green garlic",
+  "match": [
+   "青蒜",
+   "蒜苗"
+  ]
+ },
+ {
+  "id": "chinese-yam",
+  "name": "山藥",
+  "wiki": "Dioscorea polystachya",
+  "match": [
+   "山藥"
+  ]
+ },
+ {
+  "id": "burdock",
+  "name": "牛蒡",
+  "wiki": "Arctium lappa",
+  "match": [
+   "牛蒡"
+  ]
+ },
+ {
+  "id": "pea-sprouts",
+  "name": "豆苗",
+  "wiki": "Pea sprouts",
+  "match": [
+   "豌豆苗",
+   "豆苗"
+  ]
+ },
+ {
+  "id": "chayote-shoots",
+  "name": "龍鬚菜",
+  "wiki": "Chayote",
+  "match": [
+   "龍鬚菜",
+   "佛手瓜苗",
+   "佛手瓜嫩梢"
+  ]
+ },
+ {
+  "id": "amaranth",
+  "name": "莧菜",
+  "wiki": "Amaranthus tricolor",
+  "match": [
+   "莧菜"
+  ]
+ },
+ {
+  "id": "zucchini",
+  "name": "櫛瓜",
+  "wiki": "Zucchini",
+  "match": [
+   "櫛瓜",
+   "夏南瓜"
+  ]
+ },
+ {
+  "id": "asparagus",
+  "name": "蘆筍",
+  "wiki": "Asparagus",
+  "match": [
+   "蘆筍"
+  ]
+ },
+ {
+  "id": "button-mushroom",
+  "name": "洋菇",
+  "wiki": "Agaricus bisporus",
+  "match": [
+   "洋菇",
+   "蘑菇"
+  ]
+ },
+ {
+  "id": "oyster-mushroom",
+  "name": "秀珍菇",
+  "wiki": "Pleurotus ostreatus",
+  "match": [
+   "秀珍菇",
+   "蠔菇",
+   "鮑魚菇"
+  ]
+ },
+ {
+  "id": "winter-melon",
+  "name": "冬瓜",
+  "wiki": "Wax gourd",
+  "match": [
+   "冬瓜"
+  ]
+ },
+ {
+  "id": "baby-corn",
+  "name": "玉米筍",
+  "wiki": "Baby corn",
+  "match": [
+   "玉米筍"
+  ]
+ },
+ {
+  "id": "shallot",
+  "name": "紅蔥頭",
+  "wiki": "Shallot",
+  "match": [
+   "紅蔥頭",
+   "紅蔥"
+  ]
+ },
+ {
+  "id": "red-pepper",
+  "name": "紅甜椒",
+  "wiki": "Bell pepper",
+  "match": [
+   "甜椒-紅",
+   "甜椒-黃",
+   "甜椒-紅皮",
+   "甜椒-黃皮",
+   "彩椒"
+  ]
+ },
+ {
+  "id": "lima-bean",
+  "name": "皇帝豆",
+  "wiki": "Lima bean",
+  "match": [
+   "皇帝豆",
+   "萊豆"
+  ]
+ },
+ {
+  "id": "lemon",
+  "name": "檸檬",
+  "wiki": "Lemon",
+  "match": [
+   "檸檬"
+  ]
+ },
+ {
+  "id": "kiwi",
+  "name": "奇異果",
+  "wiki": "Kiwifruit",
+  "match": [
+   "奇異果"
+  ]
+ },
+ {
+  "id": "avocado",
+  "name": "酪梨",
+  "wiki": "Avocado",
+  "match": [
+   "酪梨"
+  ]
+ },
+ {
+  "id": "pomelo",
+  "name": "文旦",
+  "wiki": "Pomelo",
+  "match": [
+   "文旦",
+   "柚子",
+   "白柚",
+   "文旦柚"
+  ]
+ },
+ {
+  "id": "peach",
+  "name": "水蜜桃",
+  "wiki": "Peach",
+  "match": [
+   "水蜜桃",
+   "桃子"
+  ]
+ },
+ {
+  "id": "plum",
+  "name": "李子",
+  "wiki": "Plum",
+  "match": [
+   "李",
+   "李子"
+  ]
+ },
+ {
+  "id": "persimmon",
+  "name": "柿子",
+  "wiki": "Persimmon",
+  "match": [
+   "甜柿",
+   "柿子",
+   "柿"
+  ]
+ },
+ {
+  "id": "cantaloupe",
+  "name": "哈密瓜",
+  "wiki": "Cantaloupe",
+  "match": [
+   "洋香瓜",
+   "哈密瓜"
+  ]
+ },
+ {
+  "id": "oriental-melon",
+  "name": "香瓜",
+  "wiki": "Korean melon",
+  "match": [
+   "香瓜",
+   "美濃瓜"
+  ]
+ },
+ {
+  "id": "jujube",
+  "name": "蜜棗",
+  "wiki": "Ziziphus mauritiana",
+  "match": [
+   "棗子",
+   "蜜棗"
+  ]
+ },
+ {
+  "id": "star-fruit",
+  "name": "楊桃",
+  "wiki": "Carambola",
+  "match": [
+   "楊桃"
+  ]
+ },
+ {
+  "id": "passion-fruit",
+  "name": "百香果",
+  "wiki": "Passiflora edulis",
+  "match": [
+   "百香果"
+  ]
+ },
+ {
+  "id": "grapefruit",
+  "name": "葡萄柚",
+  "wiki": "Grapefruit",
+  "match": [
+   "葡萄柚"
+  ]
+ },
+ {
+  "id": "longan",
+  "name": "龍眼",
+  "wiki": "Longan",
+  "match": [
+   "龍眼"
+  ]
+ },
+ {
+  "id": "cherry",
+  "name": "櫻桃",
+  "wiki": "Cherry",
+  "match": [
+   "櫻桃"
+  ]
+ },
+ {
+  "id": "blueberry",
+  "name": "藍莓",
+  "wiki": "Blueberry",
+  "match": [
+   "藍莓"
+  ]
+ },
+ {
+  "id": "pork-loin",
+  "name": "豬里肌",
+  "wiki": "Pork loin",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-shoulder",
+  "name": "梅花肉",
+  "wiki": "Pork shoulder",
+  "ref": "pig"
+ },
+ {
+  "id": "chicken-wing",
+  "name": "雞翅",
+  "wiki": "Chicken wings as food",
+  "ref": "broiler"
+ },
+ {
+  "id": "whole-chicken",
+  "name": "全雞",
+  "wiki": "Chicken as food",
+  "ref": "broiler"
+ },
+ {
+  "id": "beef-shank",
+  "name": "牛腱",
+  "wiki": "Shank (meat)"
+ },
+ {
+  "id": "tilapia-fillet",
+  "name": "鯛魚片",
+  "wiki": "Tilapia",
+  "fish": [
+   "台灣鯛"
+  ]
+ },
+ {
+  "id": "mackerel",
+  "name": "鯖魚",
+  "wiki": "Scomber japonicus",
+  "fish": [
+   "鯖魚",
+   "花飛"
+  ]
+ },
+ {
+  "id": "ribbonfish",
+  "name": "白帶魚",
+  "wiki": "Largehead hairtail",
+  "fish": [
+   "白帶魚",
+   "白帶"
+  ]
+ },
+ {
+  "id": "oyster",
+  "name": "鮮蚵",
+  "wiki": "Oyster",
+  "fish": [
+   "牡蠣",
+   "蚵"
+  ]
+ },
+ {
+  "id": "cuttlefish",
+  "name": "花枝",
+  "wiki": "Cuttlefish",
+  "fish": [
+   "花枝",
+   "烏賊"
+  ]
+ },
+ {
+  "id": "threadfin",
+  "name": "午仔魚",
+  "wiki": "Eleutheronema tetradactylum",
+  "fish": [
+   "午仔",
+   "午仔魚"
+  ]
+ },
+ {
+  "id": "tilapia",
+  "name": "吳郭魚",
+  "wiki": "Tilapia",
+  "fish": [
+   "吳郭魚",
+   "尼羅紅魚"
+  ]
+ },
+ {
+  "id": "dried-tofu",
+  "name": "豆干",
+  "wiki": "Dried tofu"
+ },
+ {
+  "id": "tofu-skin",
+  "name": "豆皮",
+  "wiki": "Tofu skin"
+ },
+ {
+  "id": "duck-egg",
+  "name": "鴨蛋",
+  "wiki": "Duck egg"
+ },
+ {
+  "id": "egg-tofu",
+  "name": "雞蛋豆腐",
+  "wiki": "Egg tofu"
  }
 ]
