@@ -25,7 +25,7 @@ JIN = 0.6  # 1 台斤 = 0.6 公斤
 SOURCES = {
     'farm': {'path': 'FarmTransData.aspx', 'fmts': ['dot', 'plain']},
     'fish': {'path': 'AquaticTransData.aspx', 'fmts': ['plain', 'dot']},
-    'pig': {'path': 'AnimalTransData.aspx', 'fmts': ['plain', 'dot']},
+    'pig': {'path': 'AnimalTransData.aspx', 'fmts': ['plain', 'dot'], 'bulk': True},  # 毛豬 API 不理日期條件，改成整批抓再依交易日期分
 }
 POULTRY = 'PoultryTransBoiledChickenData.aspx'
 REF_LABEL = {'pig': '毛豬拍賣價（活體）', 'broiler': '白肉雞產地價（活體）', 'egg': '雞蛋產地價'}
@@ -131,6 +131,11 @@ def fetch_day(src, d):
         day = f'"{day}"' if quoted else day
         t0 = time.time()
         rows = paged(cfg['path'], {'StartDate': day, 'EndDate': day})
+        dated = [date_of(r) for r in rows]
+        if any(x == d for x in dated) and any(x is not None and x != d for x in dated):
+            # 混了其他日期：這種寫法沒有真的照日期篩選，只留當天的，也不記住這種寫法
+            print(f'  [{src}] {day} 回傳了其他日期的資料，已過濾', flush=True)
+            return [r for r, x in zip(rows, dated) if x is None or x == d]
         if rows:
             if src not in VARIANT:
                 VARIANT[src] = (fmt, quoted)
@@ -273,7 +278,6 @@ def collect(src, days, only_missing, m, workers=6, deadline=0):
                 print(f'  {d} 失敗：{err}', flush=True)
                 continue
             raw, reg = AGG[src](rows, m)
-            pack = lambda acc: {k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0}
             # r：每個市場品名的全台價格；g：已對應品項的地區價格、毛豬。休市日存空物件，下次就不用再抓
             years[ym(d)][d.isoformat()] = {'r': pack(raw), 'g': pack(reg)}
             if done % 60 == 0:
@@ -290,16 +294,115 @@ def collect(src, days, only_missing, m, workers=6, deadline=0):
 
 def parse_date(s):
     s = str(s).strip()
-    m = re.match(r'^(\d{3,4})[/.\-]?(\d{1,2})[/.\-]?(\d{1,2})$', s)
-    if not m:
-        return None
-    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if s.isdigit():  # 890210、1151127（民國）或 20261127
+        if len(s) == 6:
+            y, mo, d = int(s[:2]), int(s[2:4]), int(s[4:])
+        elif len(s) == 7:
+            y, mo, d = int(s[:3]), int(s[3:5]), int(s[5:])
+        elif len(s) == 8:
+            y, mo, d = int(s[:4]), int(s[4:6]), int(s[6:])
+        else:
+            return None
+    else:
+        m = re.match(r'^(\d{2,4})[/.\-](\d{1,2})[/.\-](\d{1,2})', s)
+        if not m:
+            return None
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
     if y < 1911:
         y += 1911
     try:
         return dt.date(y, mo, d)
     except ValueError:
         return None
+
+
+def date_of(r):
+    return parse_date(key_like(r, '交易日期') or key_like(r, 'TransDate') or key_like(r, '日期', avoid=('農曆',)) or '')
+
+
+def pack(acc):
+    return {k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0}
+
+
+def collect_bulk(src, days, m, deadline=0, max_pages=600):
+    """整批分頁抓，依每筆的交易日期分天存。給不支援日期條件的 API（毛豬）用。
+    資料由新到舊排時，翻過要的日期範圍就停；由舊到新排時會整批翻完。範圍內的天數一律重算覆蓋。"""
+    path = SOURCES[src]['path']
+    today = dt.datetime.now(TW).date()
+    cutoff = today - dt.timedelta(days=days - 1)
+    t0 = time.time()
+    by_day, seen_min, seen_max = defaultdict(list), None, None
+    pages, total, old_pages, complete, first = 0, 0, 0, False, None
+    host = None
+    for h in HOSTS:  # 第一頁能抓到的主機就用它
+        try:
+            get_json(f'{h}{BASE}{path}?' + urllib.parse.urlencode({'$top': 1, '$skip': 0}))
+            host = h
+            break
+        except Exception as e:
+            last = e
+    if not host:
+        raise RuntimeError(f'{path} 連不上：{last}')
+    print(f'[{src}] 整批抓 {cutoff} 之後的資料', flush=True)
+    while pages < max_pages:
+        if deadline and time.time() > deadline:
+            break
+        page = get_json(f'{host}{BASE}{path}?' + urllib.parse.urlencode({'$top': PAGE, '$skip': pages * PAGE}))
+        if not page:
+            complete = True
+            break
+        sig = json.dumps(page[0], ensure_ascii=False)
+        if sig == first:  # 不支援分頁，一直回同一頁
+            complete = True
+            break
+        first = first or sig
+        pages += 1
+        total += len(page)
+        newest = None
+        for r in page:
+            d = date_of(r)
+            if not d:
+                continue
+            seen_min = d if seen_min is None or d < seen_min else seen_min
+            seen_max = d if seen_max is None or d > seen_max else seen_max
+            newest = d if newest is None or d > newest else newest
+            if cutoff <= d <= today:
+                by_day[d].append(r)
+        if pages % 20 == 0:
+            print(f'  [{src}] 第 {pages} 頁，{seen_min}～{seen_max}', flush=True)
+        if newest is not None and newest < cutoff and seen_max is not None and seen_max >= cutoff:
+            old_pages += 1
+            if old_pages >= 2:  # 由新到舊排，而且已經翻過要的範圍（由舊到新排時不會進來）
+                complete = True
+                break
+        else:
+            old_pages = 0
+        if len(page) < PAGE:
+            complete = True
+            break
+    if seen_min is None:
+        if not complete and total == 0:
+            print(f'  [{src}] 時間到，這次沒抓，下次再補', flush=True)
+            return
+        raise RuntimeError(f'[{src}] 抓到 {total} 筆，但讀不到交易日期')
+    years, n_days, n_closed = {}, 0, 0
+    d = today
+    while d >= cutoff:
+        y = ym(d)
+        if y not in years:
+            years[y] = load_year(src, y)
+        if d in by_day:
+            raw, reg = AGG[src](by_day[d], m)
+            years[y][d.isoformat()] = {'r': pack(raw), 'g': pack(reg)}
+            n_days += 1
+        elif complete or seen_min <= d <= seen_max:
+            years[y][d.isoformat()] = {'r': {}, 'g': {}}  # 休市
+            n_closed += 1
+        d -= dt.timedelta(days=1)
+    for y, obj in years.items():
+        save_year(src, y, obj)
+    note = '' if complete else '（時間到先存，下次接著翻）'
+    print(f'  [{src}] {pages} 頁、{total} 筆、{time.time() - t0:.0f} 秒；有交易 {n_days} 天、休市 {n_closed} 天{note}', flush=True)
 
 
 def collect_poultry(pages):
@@ -437,6 +540,9 @@ def main():
     errors = []
     for src in SOURCES:
         try:
+            if SOURCES[src].get('bulk'):
+                collect_bulk(src, max(a.backfill, a.days), m, deadline=DEADLINE)
+                continue
             if a.backfill:
                 collect(src, a.backfill, True, m, deadline=DEADLINE)
             collect(src, a.days, False, m)
