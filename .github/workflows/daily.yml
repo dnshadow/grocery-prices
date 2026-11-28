@@ -7,8 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       backfill:
-        description: '補抓過去幾天（第一次填 1100，平常留 0）'
-        default: '0'
+        description: '補抓過去幾天（只抓還沒有的日子）'
+        default: '1100'
+      budget:
+        description: '補抓最多跑幾分鐘（到了先存檔，下次接著補）'
+        default: '150'
 
 permissions:
   contents: write
@@ -27,17 +30,19 @@ jobs:
         with:
           python-version: '3.12'
       - name: 抓行情
-        run: python scripts/fetch_prices.py --days 10 --backfill ${{ github.event.inputs.backfill || '0' }}
+        run: python scripts/fetch_prices.py --days 10 --backfill ${{ github.event.inputs.backfill || '1100' }} --budget ${{ github.event.inputs.budget || '40' }}
       - name: 更新照片（每週一次，或還沒有照片時）
         continue-on-error: true
         run: |
           if [ ! -f data/photos.json ] || [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python scripts/fetch_photos.py
           fi
-      - name: 存檔
+      - name: 存檔（中途出錯也會把已抓的存起來）
+        if: always()
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "行情 $(date -u +%F)"
+          git pull --rebase --autostash
           git push
