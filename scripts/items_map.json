@@ -1063,5 +1063,95 @@
   "id": "egg-tofu",
   "name": "雞蛋豆腐",
   "wiki": "Egg tofu"
+ },
+ {
+  "id": "pig-trotter",
+  "name": "豬腳",
+  "wiki": "Pig's trotters",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-jowl",
+  "name": "松阪肉",
+  "wiki": "Pork jowl",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-tenderloin",
+  "name": "腰內肉",
+  "wiki": "Pork tenderloin",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-leg",
+  "name": "豬後腿肉",
+  "wiki": "Pork",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-liver",
+  "name": "豬肝",
+  "wiki": "Liver (food)",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-bones",
+  "name": "豬大骨",
+  "wiki": "Bone broth",
+  "ref": "pig"
+ },
+ {
+  "id": "pig-blood",
+  "name": "豬血",
+  "wiki": "Blood tofu"
+ },
+ {
+  "id": "beef-brisket",
+  "name": "牛腩",
+  "wiki": "Beef brisket"
+ },
+ {
+  "id": "beef-short-ribs",
+  "name": "牛小排",
+  "wiki": "Short ribs"
+ },
+ {
+  "id": "beef-tendon",
+  "name": "牛筋",
+  "wiki": "Beef tendon"
+ },
+ {
+  "id": "chicken-tender",
+  "name": "雞柳",
+  "wiki": "Chicken fingers",
+  "ref": "broiler"
+ },
+ {
+  "id": "chicken-gizzard",
+  "name": "雞胗",
+  "wiki": "Gizzard",
+  "ref": "broiler"
+ },
+ {
+  "id": "chicken-feet",
+  "name": "雞爪",
+  "wiki": "Chicken feet",
+  "ref": "broiler"
+ },
+ {
+  "id": "chicken-bones",
+  "name": "雞骨架",
+  "wiki": "Stock (food)",
+  "ref": "broiler"
+ },
+ {
+  "id": "lamb-slices",
+  "name": "羊肉片",
+  "wiki": "Lamb and mutton"
+ },
+ {
+  "id": "whole-duck",
+  "name": "全鴨",
+  "wiki": "Duck as food"
  }
 ]

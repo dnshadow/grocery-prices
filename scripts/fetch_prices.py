@@ -18,6 +18,8 @@ TW = dt.timezone(dt.timedelta(hours=8))
 HOSTS = ['https://data.moa.gov.tw', 'https://data.coa.gov.tw']
 BASE = '/Service/OpenData/FromM/'
 PAGE = 1000
+DEADLINE = 0  # 補抓的時間上限（time.time()），到了就先存檔、下次再補
+VARIANT = {}  # 每個來源試出可用的日期寫法後就記住，休市日不用每種寫法都再試一次
 JIN = 0.6  # 1 台斤 = 0.6 公斤
 
 SOURCES = {
@@ -123,13 +125,17 @@ def paged(path, params, max_pages=50):
 def fetch_day(src, d):
     cfg = SOURCES[src]
     rows = []
-    for fmt in cfg['fmts']:
-        for quoted in (False, True):
-            day = roc(d, fmt)
-            day = f'"{day}"' if quoted else day
-            rows = paged(cfg['path'], {'StartDate': day, 'EndDate': day})
-            if rows:
-                return rows
+    combos = [VARIANT[src]] if src in VARIANT else [(f, q) for f in cfg['fmts'] for q in (False, True)]
+    for fmt, quoted in combos:
+        day = roc(d, fmt)
+        day = f'"{day}"' if quoted else day
+        t0 = time.time()
+        rows = paged(cfg['path'], {'StartDate': day, 'EndDate': day})
+        if rows:
+            if src not in VARIANT:
+                VARIANT[src] = (fmt, quoted)
+                print(f'  [{src}] 日期寫法：{day}，一天 {len(rows)} 筆、{time.time() - t0:.1f} 秒', flush=True)
+            return rows
     return rows
 
 
@@ -237,7 +243,7 @@ def ym(d):
     return d.isoformat()[:7]
 
 
-def collect(src, days, only_missing, m, workers=6):
+def collect(src, days, only_missing, m, workers=6, deadline=0):
     today = dt.datetime.now(TW).date()
     dates = [today - dt.timedelta(days=i) for i in range(days)]
     years = {ym(d): load_year(src, ym(d)) for d in dates}
@@ -246,9 +252,11 @@ def collect(src, days, only_missing, m, workers=6):
     if not dates:
         return
     print(f'[{src}] 要抓 {len(dates)} 天', flush=True)
-    done, failed = 0, 0
+    done, failed, skipped = 0, 0, 0
 
     def work(d):
+        if deadline and time.time() > deadline:
+            return d, None, 'skip'
         try:
             return d, fetch_day(src, d), None
         except Exception as e:
@@ -257,6 +265,9 @@ def collect(src, days, only_missing, m, workers=6):
     with ThreadPoolExecutor(workers) as ex:
         for d, rows, err in ex.map(work, dates):
             done += 1
+            if err == 'skip':
+                skipped += 1
+                continue
             if err:
                 failed += 1
                 print(f'  {d} 失敗：{err}', flush=True)
@@ -271,7 +282,9 @@ def collect(src, days, only_missing, m, workers=6):
                     save_year(src, y, obj)
     for y, obj in years.items():
         save_year(src, y, obj)
-    if failed and failed == len(dates):
+    if skipped:
+        print(f'  [{src}] 時間到，還有 {skipped} 天沒抓；已抓的都存好了，下一次執行（包括每天的自動更新）會接著補', flush=True)
+    if failed and failed == len(dates) - skipped:
         raise RuntimeError(f'[{src}] 全部抓取失敗，請看上面的錯誤訊息')
 
 
@@ -414,14 +427,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--days', type=int, default=10)
     ap.add_argument('--backfill', type=int, default=0)
+    ap.add_argument('--budget', type=int, default=0, help='補抓最多跑幾分鐘（0＝不限）')
     a = ap.parse_args()
+    global DEADLINE
+    if a.backfill and a.budget:
+        DEADLINE = time.time() + a.budget * 60
     m = load_map()
     unmatched = Counter()
     errors = []
     for src in SOURCES:
         try:
             if a.backfill:
-                collect(src, a.backfill, True, m)
+                collect(src, a.backfill, True, m, deadline=DEADLINE)
             collect(src, a.days, False, m)
         except Exception as e:  # 一個來源壞掉，其他照常更新
             errors.append(f'{src}: {e}')
