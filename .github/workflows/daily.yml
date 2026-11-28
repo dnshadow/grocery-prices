@@ -1,0 +1,43 @@
+name: 每日行情
+
+on:
+  schedule:
+    - cron: '30 6 * * *'   # 台灣時間 14:30
+    - cron: '0 23 * * *'   # 台灣時間隔天 07:00，補抓延遲資料
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: '補抓過去幾天（第一次填 1100，平常留 0）'
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 抓行情
+        run: python scripts/fetch_prices.py --days 10 --backfill ${{ github.event.inputs.backfill || '0' }}
+      - name: 更新照片（每週一次，或還沒有照片時）
+        continue-on-error: true
+        run: |
+          if [ ! -f data/photos.json ] || [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/fetch_photos.py
+          fi
+      - name: 存檔
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "行情 $(date -u +%F)"
+          git push
