@@ -1,0 +1,674 @@
+[
+ {
+  "id": "cabbage",
+  "name": "高麗菜",
+  "wiki": "Cabbage",
+  "match": [
+   "甘藍"
+  ]
+ },
+ {
+  "id": "napa-cabbage",
+  "name": "大白菜",
+  "wiki": "Napa cabbage",
+  "match": [
+   "包心白",
+   "結球白菜",
+   "包心白菜",
+   "大白菜"
+  ]
+ },
+ {
+  "id": "bok-choy",
+  "name": "青江菜",
+  "wiki": "Bok choy",
+  "match": [
+   "青江白菜",
+   "青江菜"
+  ]
+ },
+ {
+  "id": "xiaobaicai",
+  "name": "小白菜",
+  "wiki": "Chinese cabbage",
+  "match": [
+   "小白菜"
+  ]
+ },
+ {
+  "id": "water-spinach",
+  "name": "空心菜",
+  "wiki": "Ipomoea aquatica",
+  "match": [
+   "蕹菜",
+   "空心菜"
+  ]
+ },
+ {
+  "id": "spinach",
+  "name": "菠菜",
+  "wiki": "Spinach",
+  "match": [
+   "菠菜"
+  ]
+ },
+ {
+  "id": "sweet-potato-leaves",
+  "name": "地瓜葉",
+  "wiki": "Sweet potato",
+  "match": [
+   "甘藷葉",
+   "地瓜葉"
+  ]
+ },
+ {
+  "id": "mustard-greens",
+  "name": "芥菜",
+  "wiki": "Brassica juncea",
+  "match": [
+   "芥菜",
+   "包心芥菜"
+  ]
+ },
+ {
+  "id": "lettuce",
+  "name": "萵苣",
+  "wiki": "Lettuce",
+  "match": [
+   "萵苣菜",
+   "萵苣",
+   "結球萵苣"
+  ]
+ },
+ {
+  "id": "garland-chrysanthemum",
+  "name": "茼蒿",
+  "wiki": "Glebionis coronaria",
+  "match": [
+   "茼蒿"
+  ]
+ },
+ {
+  "id": "gai-lan",
+  "name": "芥藍",
+  "wiki": "Gai lan",
+  "match": [
+   "芥藍菜",
+   "芥藍"
+  ]
+ },
+ {
+  "id": "broccoli",
+  "name": "青花菜",
+  "wiki": "Broccoli",
+  "match": [
+   "青花菜",
+   "青花苔",
+   "花椰菜-青梗",
+   "花椰菜-青花"
+  ]
+ },
+ {
+  "id": "cauliflower",
+  "name": "花椰菜",
+  "wiki": "Cauliflower",
+  "match": [
+   "花椰菜"
+  ]
+ },
+ {
+  "id": "green-onion",
+  "name": "青蔥",
+  "wiki": "Scallion",
+  "match": [
+   "青蔥",
+   "蔥"
+  ]
+ },
+ {
+  "id": "garlic-chives",
+  "name": "韭菜",
+  "wiki": "Allium tuberosum",
+  "match": [
+   "韭菜"
+  ]
+ },
+ {
+  "id": "thai-basil",
+  "name": "九層塔",
+  "wiki": "Thai basil",
+  "match": [
+   "九層塔"
+  ]
+ },
+ {
+  "id": "carrot",
+  "name": "紅蘿蔔",
+  "wiki": "Carrot",
+  "match": [
+   "胡蘿蔔",
+   "紅蘿蔔"
+  ]
+ },
+ {
+  "id": "daikon",
+  "name": "白蘿蔔",
+  "wiki": "Daikon",
+  "match": [
+   "蘿蔔",
+   "白蘿蔔"
+  ]
+ },
+ {
+  "id": "potato",
+  "name": "馬鈴薯",
+  "wiki": "Potato",
+  "match": [
+   "馬鈴薯"
+  ]
+ },
+ {
+  "id": "sweet-potato",
+  "name": "地瓜",
+  "wiki": "Sweet potato",
+  "match": [
+   "甘藷",
+   "地瓜"
+  ]
+ },
+ {
+  "id": "taro",
+  "name": "芋頭",
+  "wiki": "Taro",
+  "match": [
+   "芋",
+   "芋頭"
+  ]
+ },
+ {
+  "id": "onion",
+  "name": "洋蔥",
+  "wiki": "Onion",
+  "match": [
+   "洋蔥"
+  ]
+ },
+ {
+  "id": "garlic",
+  "name": "大蒜",
+  "wiki": "Garlic",
+  "match": [
+   "大蒜",
+   "蒜頭"
+  ]
+ },
+ {
+  "id": "ginger",
+  "name": "薑",
+  "wiki": "Ginger",
+  "match": [
+   "薑",
+   "嫩薑",
+   "老薑",
+   "粉薑"
+  ]
+ },
+ {
+  "id": "tomato",
+  "name": "番茄",
+  "wiki": "Tomato",
+  "match": [
+   "番茄"
+  ]
+ },
+ {
+  "id": "cucumber",
+  "name": "小黃瓜",
+  "wiki": "Cucumber",
+  "match": [
+   "花胡瓜",
+   "小黃瓜",
+   "胡瓜"
+  ]
+ },
+ {
+  "id": "eggplant",
+  "name": "茄子",
+  "wiki": "Eggplant",
+  "match": [
+   "茄子"
+  ]
+ },
+ {
+  "id": "bell-pepper",
+  "name": "青椒",
+  "wiki": "Bell pepper",
+  "match": [
+   "甜椒-青皮",
+   "青椒",
+   "甜椒"
+  ]
+ },
+ {
+  "id": "bitter-melon",
+  "name": "苦瓜",
+  "wiki": "Momordica charantia",
+  "match": [
+   "苦瓜"
+  ]
+ },
+ {
+  "id": "loofah",
+  "name": "絲瓜",
+  "wiki": "Luffa",
+  "match": [
+   "絲瓜"
+  ]
+ },
+ {
+  "id": "kabocha",
+  "name": "南瓜",
+  "wiki": "Kabocha",
+  "match": [
+   "南瓜"
+  ]
+ },
+ {
+  "id": "corn",
+  "name": "玉米",
+  "wiki": "Sweet corn",
+  "match": [
+   "玉米",
+   "甜玉米"
+  ]
+ },
+ {
+  "id": "shiitake",
+  "name": "香菇",
+  "wiki": "Shiitake",
+  "match": [
+   "香菇"
+  ]
+ },
+ {
+  "id": "king-oyster",
+  "name": "杏鮑菇",
+  "wiki": "Pleurotus eryngii",
+  "match": [
+   "杏鮑菇"
+  ]
+ },
+ {
+  "id": "enoki",
+  "name": "金針菇",
+  "wiki": "Enokitake",
+  "match": [
+   "金絲菇",
+   "金針菇"
+  ]
+ },
+ {
+  "id": "beech-mushroom",
+  "name": "鴻喜菇",
+  "wiki": "Hypsizygus tessellatus",
+  "match": [
+   "鴻喜菇",
+   "美白菇"
+  ]
+ },
+ {
+  "id": "wood-ear",
+  "name": "木耳",
+  "wiki": "Auricularia heimuer",
+  "match": [
+   "木耳",
+   "黑木耳"
+  ]
+ },
+ {
+  "id": "green-beans",
+  "name": "四季豆",
+  "wiki": "Green bean",
+  "match": [
+   "敏豆",
+   "四季豆"
+  ]
+ },
+ {
+  "id": "snow-peas",
+  "name": "豌豆",
+  "wiki": "Snow pea",
+  "match": [
+   "豌豆",
+   "甜豌豆",
+   "荷蘭豆"
+  ]
+ },
+ {
+  "id": "edamame",
+  "name": "毛豆",
+  "wiki": "Edamame",
+  "match": [
+   "毛豆"
+  ]
+ },
+ {
+  "id": "okra",
+  "name": "秋葵",
+  "wiki": "Okra",
+  "match": [
+   "秋葵"
+  ]
+ },
+ {
+  "id": "bamboo-shoot",
+  "name": "竹筍",
+  "wiki": "Bamboo shoot",
+  "match": [
+   "竹筍",
+   "綠竹筍",
+   "麻竹筍"
+  ]
+ },
+ {
+  "id": "chili",
+  "name": "辣椒",
+  "wiki": "Chili pepper",
+  "match": [
+   "辣椒"
+  ]
+ },
+ {
+  "id": "celery",
+  "name": "芹菜",
+  "wiki": "Celery",
+  "match": [
+   "芹菜"
+  ]
+ },
+ {
+  "id": "bean-sprouts",
+  "name": "綠豆芽",
+  "wiki": "Mung bean sprout",
+  "match": [
+   "豆芽菜",
+   "綠豆芽",
+   "豆芽"
+  ]
+ },
+ {
+  "id": "water-bamboo",
+  "name": "茭白筍",
+  "wiki": "Zizania latifolia",
+  "match": [
+   "茭白筍"
+  ]
+ },
+ {
+  "id": "lotus-root",
+  "name": "蓮藕",
+  "wiki": "Lotus root",
+  "match": [
+   "蓮藕"
+  ]
+ },
+ {
+  "id": "cherry-tomato",
+  "name": "小番茄",
+  "wiki": "Cherry tomato",
+  "match": [
+   "番茄-小番茄",
+   "番茄-聖女",
+   "番茄-玉女",
+   "番茄-嬌女",
+   "小番茄"
+  ]
+ },
+ {
+  "id": "banana",
+  "name": "香蕉",
+  "wiki": "Banana",
+  "match": [
+   "香蕉"
+  ]
+ },
+ {
+  "id": "guava",
+  "name": "芭樂",
+  "wiki": "Guava",
+  "match": [
+   "番石榴",
+   "芭樂"
+  ]
+ },
+ {
+  "id": "wax-apple",
+  "name": "蓮霧",
+  "wiki": "Syzygium samarangense",
+  "match": [
+   "蓮霧"
+  ]
+ },
+ {
+  "id": "mango",
+  "name": "芒果",
+  "wiki": "Mango",
+  "match": [
+   "芒果"
+  ]
+ },
+ {
+  "id": "pineapple",
+  "name": "鳳梨",
+  "wiki": "Pineapple",
+  "match": [
+   "鳳梨"
+  ]
+ },
+ {
+  "id": "papaya",
+  "name": "木瓜",
+  "wiki": "Papaya",
+  "match": [
+   "木瓜"
+  ]
+ },
+ {
+  "id": "watermelon",
+  "name": "西瓜",
+  "wiki": "Watermelon",
+  "match": [
+   "西瓜"
+  ]
+ },
+ {
+  "id": "orange",
+  "name": "柳丁",
+  "wiki": "Orange (fruit)",
+  "match": [
+   "柳橙",
+   "柳丁"
+  ]
+ },
+ {
+  "id": "ponkan",
+  "name": "椪柑",
+  "wiki": "Ponkan",
+  "match": [
+   "椪柑"
+  ]
+ },
+ {
+  "id": "apple",
+  "name": "蘋果",
+  "wiki": "Apple",
+  "match": [
+   "蘋果"
+  ]
+ },
+ {
+  "id": "asian-pear",
+  "name": "梨",
+  "wiki": "Pyrus pyrifolia",
+  "match": [
+   "梨",
+   "水梨"
+  ]
+ },
+ {
+  "id": "grape",
+  "name": "葡萄",
+  "wiki": "Grape",
+  "match": [
+   "葡萄"
+  ]
+ },
+ {
+  "id": "strawberry",
+  "name": "草莓",
+  "wiki": "Strawberry",
+  "match": [
+   "草莓"
+  ]
+ },
+ {
+  "id": "dragon-fruit",
+  "name": "火龍果",
+  "wiki": "Pitaya",
+  "match": [
+   "火龍果"
+  ]
+ },
+ {
+  "id": "lychee",
+  "name": "荔枝",
+  "wiki": "Lychee",
+  "match": [
+   "荔枝"
+  ]
+ },
+ {
+  "id": "sugar-apple",
+  "name": "釋迦",
+  "wiki": "Sugar-apple",
+  "match": [
+   "番荔枝",
+   "釋迦"
+  ]
+ },
+ {
+  "id": "pork-belly",
+  "name": "豬五花",
+  "wiki": "Pork belly",
+  "ref": "pig"
+ },
+ {
+  "id": "pork-ribs",
+  "name": "豬肋排",
+  "wiki": "Spare ribs",
+  "ref": "pig"
+ },
+ {
+  "id": "ground-pork",
+  "name": "豬絞肉",
+  "wiki": "Ground meat",
+  "ref": "pig"
+ },
+ {
+  "id": "chicken-thigh",
+  "name": "雞腿排",
+  "wiki": "Chicken as food",
+  "ref": "broiler"
+ },
+ {
+  "id": "chicken-drumstick",
+  "name": "棒棒腿",
+  "wiki": "Chicken as food",
+  "ref": "broiler"
+ },
+ {
+  "id": "chicken-breast",
+  "name": "雞胸肉",
+  "wiki": "Chicken as food",
+  "ref": "broiler"
+ },
+ {
+  "id": "beef-steak",
+  "name": "牛排",
+  "wiki": "Steak"
+ },
+ {
+  "id": "beef-slices",
+  "name": "火鍋牛肉片",
+  "wiki": "Hot pot"
+ },
+ {
+  "id": "lamb-chop",
+  "name": "羊排",
+  "wiki": "Lamb and mutton"
+ },
+ {
+  "id": "egg",
+  "name": "雞蛋",
+  "wiki": "Egg as food",
+  "ref": "egg"
+ },
+ {
+  "id": "tofu",
+  "name": "豆腐",
+  "wiki": "Tofu"
+ },
+ {
+  "id": "milkfish",
+  "name": "虱目魚",
+  "wiki": "Milkfish",
+  "fish": [
+   "虱目魚"
+  ]
+ },
+ {
+  "id": "shrimp",
+  "name": "蝦",
+  "wiki": "Shrimp and prawn as food",
+  "fish": [
+   "白蝦",
+   "草蝦",
+   "斑節蝦",
+   "泰國蝦",
+   "劍蝦"
+  ]
+ },
+ {
+  "id": "clam",
+  "name": "蛤蜊",
+  "wiki": "Meretrix lusoria",
+  "fish": [
+   "文蛤",
+   "蛤蜊",
+   "環文蛤",
+   "花蛤"
+  ]
+ },
+ {
+  "id": "squid",
+  "name": "魷魚",
+  "wiki": "Squid as food",
+  "fish": [
+   "透抽",
+   "鎖管",
+   "魷魚",
+   "小卷",
+   "中卷",
+   "軟翅仔"
+  ]
+ },
+ {
+  "id": "salmon",
+  "name": "鮭魚",
+  "wiki": "Salmon as food",
+  "fish": [
+   "鮭魚",
+   "鮭"
+  ]
+ }
+]

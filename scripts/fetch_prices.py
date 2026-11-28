@@ -1,0 +1,442 @@
+"""每天抓農業部的交易行情，整理成 App 用的 data/prices.json。
+
+資料來源（政府資料開放授權條款第 1 版）：
+  農產品交易行情（蔬果）、漁產品交易行情、毛豬交易行情、家禽交易行情（白肉雞／雞蛋）
+
+用法：
+  python scripts/fetch_prices.py                  # 重抓最近 10 天
+  python scripts/fetch_prices.py --backfill 1100  # 補齊過去 1100 天（第一次用）
+"""
+import argparse, datetime as dt, json, os, re, time, urllib.parse, urllib.request
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+DAILY = os.path.join(DATA, 'daily')
+TW = dt.timezone(dt.timedelta(hours=8))
+HOSTS = ['https://data.moa.gov.tw', 'https://data.coa.gov.tw']
+BASE = '/Service/OpenData/FromM/'
+PAGE = 1000
+JIN = 0.6  # 1 台斤 = 0.6 公斤
+
+SOURCES = {
+    'farm': {'path': 'FarmTransData.aspx', 'fmts': ['dot', 'plain']},
+    'fish': {'path': 'AquaticTransData.aspx', 'fmts': ['plain', 'dot']},
+    'pig': {'path': 'AnimalTransData.aspx', 'fmts': ['plain', 'dot']},
+}
+POULTRY = 'PoultryTransBoiledChickenData.aspx'
+REF_LABEL = {'pig': '毛豬拍賣價（活體）', 'broiler': '白肉雞產地價（活體）', 'egg': '雞蛋產地價'}
+REGIONS = {
+    'north': ['台北', '臺北', '三重', '板橋', '新北', '桃', '新竹', '宜蘭', '基隆', '頭城', '南方澳'],
+    'central': ['台中', '臺中', '豐原', '永靖', '溪湖', '南投', '西螺', '彰化', '苗栗', '雲林', '二林', '埔里'],
+    'south': ['嘉義', '台南', '臺南', '高雄', '鳳山', '屏東', '梓官', '東港', '林園', '興達', '前鎮'],
+    'east': ['台東', '臺東', '花蓮', '成功', '新港'],
+}
+REGION_NAME = {'all': '全台', 'north': '北部', 'central': '中部', 'south': '南部', 'east': '東部'}
+
+
+def region_of(market):
+    market = str(market or '')
+    for r, keys in REGIONS.items():
+        if any(market.startswith(k) for k in keys):
+            return r
+    return None
+
+
+def median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def num(x):
+    try:
+        v = float(str(x).replace(',', '').strip())
+        return v if v == v else None
+    except (TypeError, ValueError):
+        return None
+
+
+def key_like(row, *must, avoid=()):
+    """找出欄位名稱同時包含 must 各字串的欄位值（官方欄位名稱偶有改版）。"""
+    for k, v in row.items():
+        if all(m in k for m in must) and not any(a in k for a in avoid) and v not in (None, ''):
+            return v
+    return None
+
+
+def pick(row, *names):
+    for n in names:
+        if row.get(n) not in (None, ''):
+            return row[n]
+    return None
+
+
+def roc(d, fmt):
+    y = d.year - 1911
+    return f'{y}.{d.month:02d}.{d.day:02d}' if fmt == 'dot' else f'{y}{d.month:02d}{d.day:02d}'
+
+
+def get_json(url, tries=4):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'grocery-prices/1.1'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                body = r.read().decode('utf-8-sig').strip()
+            if not body:
+                return []
+            data = json.loads(body)
+            if isinstance(data, dict):
+                data = data.get('Data') or data.get('data') or []
+            return data if isinstance(data, list) else []
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(3 * (i + 1))
+
+
+def paged(path, params, max_pages=50):
+    last_err = None
+    for host in HOSTS:
+        rows, skip, first = [], 0, None
+        try:
+            for _ in range(max_pages):
+                q = urllib.parse.urlencode({**params, '$top': PAGE, '$skip': skip})
+                page = get_json(f'{host}{BASE}{path}?{q}')
+                if not page:
+                    break
+                sig = json.dumps(page[0], ensure_ascii=False)
+                if first == sig:  # 不支援分頁時會一直回傳同一頁
+                    break
+                first = first or sig
+                rows += page
+                if len(page) < PAGE:
+                    break
+                skip += PAGE
+            return rows
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f'{path} 抓取失敗：{last_err}')
+
+
+def fetch_day(src, d):
+    cfg = SOURCES[src]
+    rows = []
+    for fmt in cfg['fmts']:
+        for quoted in (False, True):
+            day = roc(d, fmt)
+            day = f'"{day}"' if quoted else day
+            rows = paged(cfg['path'], {'StartDate': day, 'EndDate': day})
+            if rows:
+                return rows
+    return rows
+
+
+# ---------- 品名對應 ----------
+def load_map():
+    with open(os.path.join(ROOT, 'scripts', 'items_map.json'), encoding='utf-8') as f:
+        items = json.load(f)
+    farm_spec = [(p, it['id']) for it in items for p in it.get('match', []) if '-' in p]
+    farm_base = {}
+    for it in items:
+        for p in it.get('match', []):
+            if '-' not in p:
+                farm_base.setdefault(p, it['id'])
+    fish = [(p, it['id']) for it in items for p in it.get('fish', [])]
+    fish.sort(key=lambda x: -len(x[0]))
+    return farm_spec, farm_base, fish
+
+
+def match_farm(name, spec, base):
+    for p, iid in spec:
+        if name.startswith(p):
+            return iid
+    return base.get(name.split('-')[0].strip())
+
+
+def match_fish(name, fish):
+    for p, iid in fish:
+        if name.startswith(p):
+            return iid
+    return None
+
+
+def add(acc, key, price, qty):
+    acc[key][0] += price * qty
+    acc[key][1] += qty
+
+
+def agg_farm(rows, m, unmatched):
+    spec, base, _ = m
+    acc = defaultdict(lambda: [0.0, 0.0])
+    for r in rows:
+        name = str(pick(r, '作物名稱', 'CropName') or '').strip()
+        qty = num(pick(r, '交易量', 'Trans_Quantity'))
+        price = num(pick(r, '中價', 'Middle_Price')) or num(pick(r, '平均價', 'Avg_Price'))
+        if not name or not qty or not price or qty <= 0 or price <= 0:
+            continue
+        iid = match_farm(name, spec, base)
+        if iid:
+            add(acc, iid, price, qty)
+            rg = region_of(pick(r, '市場名稱', 'MarketName'))
+            if rg:
+                add(acc, f'{iid}@{rg}', price, qty)
+        else:
+            unmatched['蔬果:' + name.split('-')[0]] += qty
+    return acc
+
+
+def agg_fish(rows, m, unmatched):
+    fish = m[2]
+    acc = defaultdict(lambda: [0.0, 0.0])
+    for r in rows:
+        name = str(pick(r, '魚貨名稱', 'FishName') or '').strip()
+        qty = num(pick(r, '交易量', 'TradeVolumn'))
+        price = num(pick(r, '中價', 'MiddlePrice')) or num(pick(r, '平均價', 'AveragePrice'))
+        if not name or not qty or not price or qty <= 0 or price <= 0:
+            continue
+        iid = match_fish(name, fish)
+        if iid:
+            add(acc, iid, price, qty)
+            rg = region_of(pick(r, '市場名稱', 'MarketName'))
+            if rg:
+                add(acc, f'{iid}@{rg}', price, qty)
+        else:
+            unmatched['漁產:' + name] += qty
+    return acc
+
+
+def agg_pig(rows, m, unmatched):
+    acc = defaultdict(lambda: [0.0, 0.0])
+    for r in rows:
+        heads = num(key_like(r, '成交頭數', '總數')) or num(key_like(r, '成交總數', '頭數'))
+        price = num(key_like(r, '成交頭數', '平均價格')) or num(key_like(r, '成交總數', '平均價格'))
+        if heads and price and heads > 0 and price > 0:
+            add(acc, 'pig', price, heads)
+    return acc
+
+
+AGG = {'farm': agg_farm, 'fish': agg_fish, 'pig': agg_pig}
+
+
+# ---------- 存檔 ----------
+def path_of(src, y):
+    return os.path.join(DAILY, src, f'{y}.json')
+
+
+def load_year(src, y):
+    p = path_of(src, y)
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
+def save_year(src, y, obj):
+    os.makedirs(os.path.dirname(path_of(src, y)), exist_ok=True)
+    with open(path_of(src, y), 'w', encoding='utf-8') as f:
+        json.dump(dict(sorted(obj.items())), f, ensure_ascii=False, separators=(',', ':'))
+
+
+def collect(src, days, only_missing, m, unmatched, workers=6):
+    today = dt.datetime.now(TW).date()
+    dates = [today - dt.timedelta(days=i) for i in range(days)]
+    years = {d.year: load_year(src, d.year) for d in dates}
+    if only_missing:
+        dates = [d for d in dates if d.isoformat() not in years[d.year]]
+    if not dates:
+        return
+    print(f'[{src}] 要抓 {len(dates)} 天', flush=True)
+    done, failed = 0, 0
+
+    def work(d):
+        try:
+            return d, fetch_day(src, d), None
+        except Exception as e:
+            return d, None, e
+
+    with ThreadPoolExecutor(workers) as ex:
+        for d, rows, err in ex.map(work, dates):
+            done += 1
+            if err:
+                failed += 1
+                print(f'  {d} 失敗：{err}', flush=True)
+                continue
+            acc = AGG[src](rows, m, unmatched)
+            # 休市日存空物件，下次補資料就不用再抓
+            years[d.year][d.isoformat()] = {k: [round(s / q, 1), round(q)] for k, (s, q) in acc.items() if q > 0}
+            if done % 60 == 0:
+                print(f'  [{src}] {done}/{len(dates)}', flush=True)
+                for y, obj in years.items():
+                    save_year(src, y, obj)
+    for y, obj in years.items():
+        save_year(src, y, obj)
+    if failed and failed == len(dates):
+        raise RuntimeError(f'[{src}] 全部抓取失敗，請看上面的錯誤訊息')
+
+
+def parse_date(s):
+    s = str(s).strip()
+    m = re.match(r'^(\d{3,4})[/.\-]?(\d{1,2})[/.\-]?(\d{1,2})$', s)
+    if not m:
+        return None
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if y < 1911:
+        y += 1911
+    try:
+        return dt.date(y, mo, d)
+    except ValueError:
+        return None
+
+
+def collect_poultry(pages):
+    """家禽行情一天一筆，直接抓最新的幾頁。單位元/台斤，換成元/公斤存。"""
+    rows = paged(POULTRY, {}, max_pages=pages)
+    years = defaultdict(dict)
+    for r in rows:
+        d = parse_date(key_like(r, '日期', avoid=('農曆',)) or '')
+        if not d:
+            continue
+        rec = {}
+        broiler = num(key_like(r, '白肉雞', '2.0')) or num(key_like(r, '白肉雞', avoid=('門市',)))
+        egg = num(key_like(r, '雞蛋', '產地'))
+        if broiler and broiler > 0:
+            rec['broiler'] = [round(broiler / JIN, 1), 0]
+        if egg and egg > 0:
+            rec['egg'] = [round(egg / JIN, 1), 0]
+        if rec:
+            years[d.year][d.isoformat()] = rec
+    for y, obj in years.items():
+        old = load_year('poultry', y)
+        old.update(obj)
+        save_year('poultry', y, old)
+    print(f'[poultry] {len(rows)} 筆', flush=True)
+
+
+# ---------- 整理成 App 用的格式 ----------
+def load_days():
+    days = defaultdict(dict)
+    if os.path.isdir(DAILY):
+        for src in os.listdir(DAILY):
+            sd = os.path.join(DAILY, src)
+            if not os.path.isdir(sd):
+                continue
+            for fn in os.listdir(sd):
+                if fn.endswith('.json'):
+                    with open(os.path.join(sd, fn), encoding='utf-8') as f:
+                        for d, v in json.load(f).items():
+                            days[d].update(v)
+    series = defaultdict(list)
+    for d in sorted(days):
+        for k, (p, v) in days[d].items():
+            series[k].append((d, p, v))
+    return days, series
+
+
+def build(days, series, region='all'):
+    with open(os.path.join(ROOT, 'scripts', 'items_map.json'), encoding='utf-8') as f:
+        items = json.load(f)
+    trading = sorted(d for d, v in days.items() if any(k not in ('pig', 'broiler', 'egg') for k in v))
+    latest = dt.date.fromisoformat(trading[-1]) if trading else None
+    out = {'updated': dt.datetime.now(TW).isoformat(timespec='minutes'), 'latest': latest.isoformat() if latest else None,
+           'region': region, 'regionName': REGION_NAME[region],
+           'source': '農業部 農產品／漁產品／毛豬／家禽交易行情（政府資料開放授權條款第1版）', 'items': {}, 'missing': []}
+    if not series:
+        return out
+    for it in items:
+        key = it.get('ref') or it['id']
+        s = None
+        if region != 'all' and not it.get('ref'):
+            rs = series.get(f'{key}@{region}')
+            # 地區資料太少時退回全台
+            if rs and len(rs) >= 200 and (dt.datetime.now(TW).date() - dt.date.fromisoformat(rs[-1][0])).days <= 10:
+                s = rs
+        s = s or series.get(key)
+        if not s:
+            if it.get('match') or it.get('fish') or it.get('ref'):
+                out['missing'].append(it['id'])
+            continue
+        end = dt.date.fromisoformat(s[-1][0])
+        if (dt.datetime.now(TW).date() - end).days > 10:
+            out['missing'].append(it['id'])
+            continue  # 太久沒交易就不顯示
+        recent = [x for x in s if (end - dt.date.fromisoformat(x[0])).days <= 45][-30:]
+        last = recent[-1]
+        last5 = [x for x in recent if (end - dt.date.fromisoformat(x[0])).days <= 10][-5:]
+        p_now = sum(x[1] for x in last5) / len(last5)
+        v_now = sum(x[2] for x in last5) / len(last5)
+        hist = defaultdict(list)
+        for d, p, v in s:
+            y, mth = int(d[:4]), int(d[5:7])
+            if end.year - 3 <= y <= end.year - 1:
+                hist[mth].append((p, v))
+
+        def avg(mth, i):
+            # 用中位數，颱風、寒害的極端價格不會把基準拉偏
+            xs = hist.get(mth) or []
+            vals = [x[i] for x in xs if x[i]]
+            return round(median(vals), 1) if len(vals) >= 10 else None
+        m3 = [avg(mth, 0) for mth in range(1, 13)]
+        base_p, base_v = avg(end.month, 0), avg(end.month, 1)
+        r = round(p_now / base_p, 3) if base_p else None
+        vr = round(v_now / base_v, 3) if base_v and v_now else None
+        # 月平均，畫一年、三年的走勢
+        mon = defaultdict(list)
+        for d, p, v in s:
+            mon[d[:7]].append(p)
+        cutoff = f'{end.year - 3}-{end.month:02d}'
+        mo = [[k, round(sum(v) / len(v), 1)] for k, v in sorted(mon.items()) if k > cutoff]
+        # 和約 30 天前比
+        old = [x for x in s if 25 <= (end - dt.date.fromisoformat(x[0])).days <= 35]
+        chg = round(p_now / (sum(x[1] for x in old) / len(old)) - 1, 3) if old else None
+        rec = {'rg': region if s is not series.get(key) else 'all', 'd': last[0], 'p': last[1], 'p5': round(p_now, 1), 'chg': chg, 'm3': m3, 'mo': mo, 's': [[x[0], x[1]] for x in recent]}
+        if it.get('ref'):
+            rec.update({'kind': 'ref', 'ref': REF_LABEL[it['ref']]})
+        else:
+            lv = None if r is None else (1 if r < 0.8 else 2 if r < 1.0 else 3 if r <= 1.2 else 4)
+            rec.update({'kind': 'market', 'v': last[2], 'r': r, 'vr': vr, 'lv': lv})
+        out['items'][it['id']] = rec
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--days', type=int, default=10)
+    ap.add_argument('--backfill', type=int, default=0)
+    a = ap.parse_args()
+    m = load_map()
+    unmatched = Counter()
+    errors = []
+    for src in SOURCES:
+        try:
+            if a.backfill:
+                collect(src, a.backfill, True, m, unmatched)
+            collect(src, a.days, False, m, unmatched)
+        except Exception as e:  # 一個來源壞掉，其他照常更新
+            errors.append(f'{src}: {e}')
+            print(f'!! {src} 失敗：{e}', flush=True)
+    try:
+        collect_poultry(6 if a.backfill else 1)
+    except Exception as e:
+        errors.append(f'poultry: {e}')
+        print(f'!! poultry 失敗：{e}', flush=True)
+    days, series = load_days()
+    os.makedirs(DATA, exist_ok=True)
+    for region in REGION_NAME:
+        out = build(days, series, region)
+        out['errors'] = errors
+        name = 'prices.json' if region == 'all' else f'prices-{region}.json'
+        with open(os.path.join(DATA, name), 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    out = build(days, series, 'all')
+    if unmatched:
+        with open(os.path.join(DATA, 'unmatched.json'), 'w', encoding='utf-8') as f:
+            json.dump(unmatched.most_common(200), f, ensure_ascii=False, indent=0)
+    print(f"完成：最新行情 {out['latest']}，{len(out['items'])} 個品項", flush=True)
+    if len(errors) == len(SOURCES) + 1:
+        raise SystemExit('所有來源都失敗')
+
+
+if __name__ == '__main__':
+    main()
