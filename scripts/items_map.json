@@ -227,8 +227,7 @@
   "wiki": "Cucumber",
   "match": [
    "花胡瓜",
-   "小黃瓜",
-   "胡瓜"
+   "小黃瓜"
   ]
  },
  {
@@ -341,7 +340,6 @@
   "wiki": "Snow pea",
   "match": [
    "豌豆",
-   "甜豌豆",
    "荷蘭豆"
   ]
  },
@@ -655,11 +653,7 @@
   "name": "魷魚",
   "wiki": "Squid as food",
   "fish": [
-   "透抽",
-   "鎖管",
    "魷魚",
-   "小卷",
-   "中卷",
    "軟翅仔"
   ]
  },
@@ -1153,5 +1147,177 @@
   "id": "whole-duck",
   "name": "全鴨",
   "wiki": "Duck as food"
+ },
+ {
+  "id": "water-snowflake",
+  "name": "水蓮",
+  "wiki": "Nymphoides hydrophylla",
+  "match": [
+   "水蓮",
+   "野蓮"
+  ]
+ },
+ {
+  "id": "large-cucumber",
+  "name": "大黃瓜",
+  "wiki": "Cucumber",
+  "match": [
+   "胡瓜"
+  ]
+ },
+ {
+  "id": "snap-pea",
+  "name": "甜豆",
+  "wiki": "Snap pea",
+  "match": [
+   "豌豆-甜豌豆",
+   "豌豆-甜豆",
+   "甜豌豆",
+   "甜豆"
+  ]
+ },
+ {
+  "id": "soybean-sprout",
+  "name": "黃豆芽",
+  "wiki": "Bean sprout",
+  "match": [
+   "豆芽菜-黃豆芽",
+   "黃豆芽"
+  ]
+ },
+ {
+  "id": "okinawan-spinach",
+  "name": "紅鳳菜",
+  "wiki": "Gynura bicolor",
+  "match": [
+   "紅鳳菜"
+  ]
+ },
+ {
+  "id": "birds-nest-fern",
+  "name": "山蘇",
+  "wiki": "Asplenium nidus",
+  "match": [
+   "山蘇"
+  ]
+ },
+ {
+  "id": "water-caltrop",
+  "name": "菱角",
+  "wiki": "Water caltrop",
+  "match": [
+   "菱角"
+  ]
+ },
+ {
+  "id": "vegetable-fern",
+  "name": "過貓",
+  "wiki": "Diplazium esculentum",
+  "match": [
+   "過溝菜蕨",
+   "過貓"
+  ]
+ },
+ {
+  "id": "murcott",
+  "name": "茂谷柑",
+  "wiki": "Tangor",
+  "match": [
+   "柑桔-茂谷",
+   "茂谷柑",
+   "茂谷"
+  ]
+ },
+ {
+  "id": "century-egg",
+  "name": "皮蛋",
+  "wiki": "Century egg"
+ },
+ {
+  "id": "salted-egg",
+  "name": "鹹蛋",
+  "wiki": "Salted duck egg"
+ },
+ {
+  "id": "quail-egg",
+  "name": "鵪鶉蛋",
+  "wiki": "Quail eggs"
+ },
+ {
+  "id": "saury",
+  "name": "秋刀魚",
+  "wiki": "Pacific saury",
+  "fish": [
+   "秋刀"
+  ]
+ },
+ {
+  "id": "sea-bass",
+  "name": "鱸魚",
+  "wiki": "Barramundi",
+  "fish": [
+   "金目鱸",
+   "七星鱸",
+   "鱸魚",
+   "鱸"
+  ]
+ },
+ {
+  "id": "swordtip-squid",
+  "name": "透抽",
+  "wiki": "Uroteuthis edulis",
+  "fish": [
+   "透抽",
+   "鎖管",
+   "小卷",
+   "中卷"
+  ]
+ },
+ {
+  "id": "cod",
+  "name": "鱈魚",
+  "wiki": "Cod as food",
+  "fish": [
+   "鱈魚",
+   "扁鱈",
+   "圓鱈",
+   "鱈"
+  ]
+ },
+ {
+  "id": "spanish-mackerel",
+  "name": "土魠魚",
+  "wiki": "Narrow-barred Spanish mackerel",
+  "fish": [
+   "土魠",
+   "康氏馬加鰆",
+   "鰆"
+  ]
+ },
+ {
+  "id": "pomfret",
+  "name": "鯧魚",
+  "wiki": "Silver pomfret",
+  "fish": [
+   "白鯧",
+   "黑鯧",
+   "鯧魚",
+   "鯧"
+  ]
+ },
+ {
+  "id": "fried-tofu",
+  "name": "油豆腐",
+  "wiki": "Fried tofu"
+ },
+ {
+  "id": "baiye-tofu",
+  "name": "百頁豆腐",
+  "wiki": "Tofu"
+ },
+ {
+  "id": "ground-beef",
+  "name": "牛絞肉",
+  "wiki": "Ground beef"
  }
 ]
